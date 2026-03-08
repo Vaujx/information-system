@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Botolan MPS Information System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .settings-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .settings-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid var(--border-light);
+            margin-bottom: var(--spacing-2xl);
+        }
+        
+        .settings-tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: var(--text-gray);
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .settings-tab.active {
+            border-bottom-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+        
+        .settings-content {
+            display: none;
+        }
+        
+        .settings-content.active {
+            display: block;
+            animation: slideDown 0.2s;
+        }
+        
+        .backup-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md);
+            background-color: var(--bg-light);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .backup-info {
+            flex: 1;
+        }
+        
+        .backup-date {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .backup-size {
+            color: var(--text-gray);
+            font-size: var(--text-sm);
+        }
+        
+        .backup-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        @media (max-width: 768px) {
+            .settings-tabs {
+                overflow-x: auto;
+            }
+            
+            .settings-tab {
+                white-space: nowrap;
+            }
+            
+            .backup-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-md);
+            }
+            
+            .backup-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+            
+            .backup-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <div class="navbar-brand">
+                    <div class="navbar-brand-icon">MPS</div>
+                    <span>Botolan MPS</span>
+                </div>
+                <ul class="navbar-menu">
+                    <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('officers_list') }}">Officers</a></li>
+                    <li><a href="{{ url_for('excel_templates') }}">Excel Templates</a></li>
+                    <li><a href="{{ url_for('settings') }}" class="active">Settings</a></li>
+                </ul>
+                <div class="navbar-right">
+                    <div class="user-menu">
+                        <div class="user-avatar">A</div>
+                        <a href="{{ url_for('logout') }}" style="color: white;">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="container" style="padding-top: var(--spacing-2xl); padding-bottom: var(--spacing-2xl);">
+        <div class="settings-container">
+            <h1 style="margin-bottom: var(--spacing-2xl);">System Settings</h1>
+            
+            <!-- Settings Tabs -->
+            <div class="settings-tabs">
+                <div class="settings-tab active" onclick="switchSettingsTab(event, 'backup')">Backup & Restore</div>
+                <div class="settings-tab" onclick="switchSettingsTab(event, 'security')">Security</div>
+                <div class="settings-tab" onclick="switchSettingsTab(event, 'system')">System Info</div>
+            </div>
+            
+            <!-- Backup & Restore Tab -->
+            <div id="backup" class="settings-content active">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Backup & Restore</h2>
+                    </div>
+                    
+                    <div class="card-body">
+                        <p style="margin-bottom: var(--spacing-lg);">Create and manage complete system backups. Backups include your database and all file attachments.</p>
+                        
+                        <!-- Create Backup Section -->
+                        <div style="background-color: var(--bg-light); padding: var(--spacing-lg); border-radius: var(--radius-md); margin-bottom: var(--spacing-2xl);">
+                            <h3 style="margin-bottom: var(--spacing-lg);">Create New Backup</h3>
+                            
+                            <div class="form-group">
+                                <label>Backup Description (Optional)</label>
+                                <textarea id="backupDescription" placeholder="e.g., Backup before system update..." style="min-height: 80px;"></textarea>
+                            </div>
+                            
+                            <button class="btn btn-primary" onclick="createBackup()">
+                                Create Backup Now
+                            </button>
+                        </div>
+                        
+                        <!-- Restore Backup Section -->
+                        <div style="background-color: var(--bg-light); padding: var(--spacing-lg); border-radius: var(--radius-md); margin-bottom: var(--spacing-2xl);">
+                            <h3 style="margin-bottom: var(--spacing-lg);">Restore from File</h3>
+                            <p style="margin-bottom: var(--spacing-lg); color: var(--text-gray);">Upload a backup file (.zip) to restore the system. This will replace all current data.</p>
+                            
+                            <div style="border: 2px dashed var(--border-gray); border-radius: var(--radius-lg); padding: var(--spacing-lg); text-align: center; cursor: pointer;" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onclick="document.getElementById('restoreFile').click()">
+                                <div style="font-size: 2rem; margin-bottom: var(--spacing-md);">📦</div>
+                                <p><strong>Drag backup file here or click to select</strong></p>
+                                <p style="color: var(--text-gray); font-size: var(--text-sm);">Supported: .zip backup files</p>
+                            </div>
+                            
+                            <input type="file" id="restoreFile" accept=".zip" style="display:none;" onchange="restoreBackup(event)">
+                        </div>
+                        
+                        <!-- Existing Backups Section -->
+                        <h3 style="margin-bottom: var(--spacing-lg);">Existing Backups</h3>
+                        <div id="backupsList">
+                            <div class="loading">
+                                <div class="spinner"></div>
+                                <span>Loading backups...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Tab -->
+            <div id="security" class="settings-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Security Settings</h2>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="required">Current Password</label>
+                            <input type="password" id="currentPassword" placeholder="Enter current admin password">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="required">New Password</label>
+                            <input type="password" id="newPassword" placeholder="Enter new password">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="required">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="changePassword()">Change Password</button>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: var(--spacing-lg);">
+                    <div class="card-header">
+                        <h2 class="card-title">Email Configuration</h2>
+                    </div>
+                    
+                    <div class="card-body">
+                        <p style="margin-bottom: var(--spacing-lg); color: var(--text-gray);">Set up email for password recovery and system notifications.</p>
+                        
+                        <div class="form-group">
+                            <label>Reset Email Address</label>
+                            <input type="email" id="resetEmail" placeholder="admin@example.com">
+                        </div>
+                        
+                        <button class="btn btn-secondary">Save Email Settings</button>
+                        <p style="margin-top: var(--spacing-md); color: var(--text-gray); font-size: var(--text-sm);">Coming soon: Email recovery functionality</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- System Info Tab -->
+            <div id="system" class="settings-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">System Information</h2>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg);">
+                            <div>
+                                <div style="color: var(--text-gray); font-size: var(--text-sm); margin-bottom: var(--spacing-sm);">SYSTEM NAME</div>
+                                <div style="font-weight: 600;">Botolan MPS Information System</div>
+                            </div>
+                            
+                            <div>
+                                <div style="color: var(--text-gray); font-size: var(--text-sm); margin-bottom: var(--spacing-sm);">VERSION</div>
+                                <div style="font-weight: 600;">1.0</div>
+                            </div>
+                            
+                            <div>
+                                <div style="color: var(--text-gray); font-size: var(--text-sm); margin-bottom: var(--spacing-sm);">FRAMEWORK</div>
+                                <div style="font-weight: 600;">Flask (Python)</div>
+                            </div>
+                            
+                            <div>
+                                <div style="color: var(--text-gray); font-size: var(--text-sm); margin-bottom: var(--spacing-sm);">DATABASE</div>
+                                <div style="font-weight: 600;">MySQL</div>
+                            </div>
+                            
+                            <div>
+                                <div style="color: var(--text-gray); font-size: var(--text-sm); margin-bottom: var(--spacing-sm);">STATUS</div>
+                                <div style="font-weight: 600; color: var(--success);">✓ Operational</div>
+                            </div>
+                            
+                            <div>
+                                <div style="color: var(--text-gray); font-size: var(--text-sm); margin-bottom: var(--spacing-sm);">PORT</div>
+                                <div style="font-weight: 600;">7868</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: var(--spacing-lg);">
+                    <div class="card-header">
+                        <h2 class="card-title">Features</h2>
+                    </div>
+                    
+                    <div class="card-body">
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-light);">✓ Multi-user access over local network</li>
+                            <li style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-light);">✓ Personal Data Sheet (PDS) management</li>
+                            <li style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-light);">✓ SALN (Statement of Assets & Liabilities)</li>
+                            <li style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-light);">✓ Officer profile pictures and attachments</li>
+                            <li style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-light);">✓ Advanced search and filtering</li>
+                            <li style="padding: var(--spacing-md);">✓ Complete system backup and restore</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        // Load backups on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBackups();
+        });
+        
+        function switchSettingsTab(event, tabName) {
+            // Hide all content
+            document.querySelectorAll('.settings-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.settings-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected content
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        async function createBackup() {
+            const description = document.getElementById('backupDescription').value;
+            
+            if (!confirm('Create a system backup? This may take a few moments.')) return;
+            
+            try {
+                const response = await fetch('/api/backup/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ description })
+                });
+                
+                if (!response.ok) throw new Error('Failed to create backup');
+                
+                alert('Backup created successfully!');
+                document.getElementById('backupDescription').value = '';
+                loadBackups();
+            } catch (error) {
+                console.error('[v0] Error creating backup:', error);
+                alert('Error creating backup');
+            }
+        }
+        
+        async function loadBackups() {
+            try {
+                const response = await fetch('/api/backup/list');
+                if (!response.ok) throw new Error('Failed to load backups');
+                
+                const backups = await response.json();
+                displayBackups(backups);
+            } catch (error) {
+                console.error('[v0] Error loading backups:', error);
+                document.getElementById('backupsList').innerHTML = 
+                    '<div class="alert alert-danger">Error loading backups</div>';
+            }
+        }
+        
+        function displayBackups(backups) {
+            const container = document.getElementById('backupsList');
+            
+            if (!backups || backups.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-gray); text-align: center; padding: var(--spacing-lg);">No backups yet. Create your first backup above.</p>';
+                return;
+            }
+            
+            container.innerHTML = backups.map(backup => {
+                const date = new Date(backup.backup_date).toLocaleString();
+                const size = (backup.file_size / 1024 / 1024).toFixed(2);
+                
+                return `
+                    <div class="backup-item">
+                        <div class="backup-info">
+                            <div class="backup-date">${date}</div>
+                            <div class="backup-size">Size: ${size} MB | ${backup.description || 'No description'}</div>
+                        </div>
+                        <div class="backup-actions">
+                            <a href="/api/backup/${backup.id}/download" class="btn btn-small btn-secondary">Download</a>
+                            <button class="btn btn-small btn-danger" onclick="deleteBackup(${backup.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        async function deleteBackup(backupId) {
+            if (!confirm('Delete this backup? This cannot be undone.')) return;
+            
+            try {
+                const response = await fetch(`/api/backup/${backupId}/delete`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) throw new Error('Failed to delete backup');
+                
+                alert('Backup deleted');
+                loadBackups();
+            } catch (error) {
+                console.error('[v0] Error deleting backup:', error);
+                alert('Error deleting backup');
+            }
+        }
+        
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.style.borderColor = 'var(--primary-blue)';
+            event.currentTarget.style.backgroundColor = 'var(--bg-light)';
+        }
+        
+        function handleDragLeave(event) {
+            event.currentTarget.style.borderColor = 'var(--border-gray)';
+            event.currentTarget.style.backgroundColor = 'transparent';
+        }
+        
+        function handleDrop(event) {
+            event.preventDefault();
+            event.currentTarget.style.borderColor = 'var(--border-gray)';
+            event.currentTarget.style.backgroundColor = 'transparent';
+            
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('restoreFile').files = files;
+                restoreBackup({ target: { files } });
+            }
+        }
+        
+        async function restoreBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!confirm('Restore system from backup? This will replace all current data. Make sure you have created a backup of your current data first.')) {
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('backup_file', file);
+            
+            try {
+                const response = await fetch('/api/backup/restore', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) throw new Error('Failed to restore backup');
+                
+                alert('System restored successfully! The page will reload.');
+                window.location.reload();
+            } catch (error) {
+                console.error('[v0] Error restoring backup:', error);
+                alert('Error restoring backup');
+            }
+        }
+        
+        function changePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                alert('All fields are required');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert('New passwords do not match');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                alert('New password must be at least 6 characters');
+                return;
+            }
+            
+            alert('Password change - Coming soon\nWill implement secure password change functionality');
+        }
+        
+        // Close drag area when dragging files
+        document.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+        
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>

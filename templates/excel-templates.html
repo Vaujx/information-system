@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Templates - Botolan MPS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <div class="navbar-brand">
+                    <div class="navbar-brand-icon">MPS</div>
+                    <span>Botolan MPS</span>
+                </div>
+                <ul class="navbar-menu">
+                    <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('officers_list') }}">Officers</a></li>
+                    <li><a href="{{ url_for('excel_templates') }}" class="active">Excel Templates</a></li>
+                    <li><a href="{{ url_for('settings') }}">Settings</a></li>
+                </ul>
+                <div class="navbar-right">
+                    <div class="user-menu">
+                        <div class="user-avatar">A</div>
+                        <a href="{{ url_for('logout') }}" style="color: white;">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="container" style="padding-top: var(--spacing-2xl); padding-bottom: var(--spacing-2xl);">
+        <h1>Excel Templates & Export</h1>
+        <p>Create custom Excel templates, export officer data, and import data from Excel files.</p>
+        
+        <!-- Tab Navigation -->
+        <div class="tabs" style="margin-bottom: var(--spacing-2xl);">
+            <button class="tab-button active" onclick="switchTab('templates')">Custom Templates</button>
+            <button class="tab-button" onclick="switchTab('export')">Export Data</button>
+            <button class="tab-button" onclick="switchTab('import')">Import Data</button>
+        </div>
+        
+        <!-- Templates Tab -->
+        <div id="templates-tab" class="tab-content">
+            <div class="card" style="margin-bottom: var(--spacing-2xl);">
+                <div class="card-header">
+                    <div class="card-title">Create New Template</div>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Template Name</label>
+                        <input type="text" id="templateName" placeholder="e.g., Training Records, Inventory">
+                    </div>
+                    
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <label>Template Fields</label>
+                        <div id="fieldsContainer">
+                            <div class="field-input-group">
+                                <input type="text" class="field-input" placeholder="Field Name (e.g., Officer Name)">
+                                <select class="field-type">
+                                    <option value="text">Text</option>
+                                    <option value="number">Number</option>
+                                    <option value="date">Date</option>
+                                    <option value="yes/no">Yes/No</option>
+                                </select>
+                                <button class="btn btn-danger" onclick="removeField(this)" style="min-width: 100px;">Remove</button>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="addField()" style="margin-top: var(--spacing-md);">+ Add Field</button>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="createTemplate()">Create Template</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Existing Templates</div>
+                </div>
+                <div class="card-body">
+                    <div id="templatesContainer">
+                        <p style="color: var(--text-muted);">Loading templates...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Export Tab -->
+        <div id="export-tab" class="tab-content" style="display: none;">
+            <div class="card" style="margin-bottom: var(--spacing-2xl);">
+                <div class="card-header">
+                    <div class="card-title">Export Officers to Excel</div>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Export Type</label>
+                        <select id="exportType">
+                            <option value="pds">Personal Data Sheet (PDS)</option>
+                            <option value="saln">SALN (Assets & Liabilities)</option>
+                            <option value="combined">Combined (PDS + SALN)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Select Officers</label>
+                        <div style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius); padding: var(--spacing-md);">
+                            <div id="officersCheckboxContainer">
+                                <p style="color: var(--text-muted);">Loading officers...</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: var(--spacing-md);">
+                        <button class="btn btn-secondary" onclick="selectAllOfficers()">Select All</button>
+                        <button class="btn btn-secondary" onclick="deselectAllOfficers()">Deselect All</button>
+                        <button class="btn btn-primary" onclick="exportOfficers()">Export to Excel</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="padding: var(--spacing-lg); background-color: var(--info-bg); border-radius: var(--radius); border-left: 4px solid var(--primary);">
+                <strong>💡 Tip:</strong> Select multiple officers to create a single Excel file with one tab per officer. This makes it easy to review or edit data together.
+            </div>
+        </div>
+        
+        <!-- Import Tab -->
+        <div id="import-tab" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Import Officer Data from Excel</div>
+                </div>
+                <div class="card-body">
+                    <p style="margin-bottom: var(--spacing-lg);">Upload an Excel file to update officer information. You can:</p>
+                    <ul style="margin-bottom: var(--spacing-lg);">
+                        <li>Import PDS (Personal Data Sheet) data from exported Excel files</li>
+                        <li>Update multiple fields at once</li>
+                        <li>Match the Excel format from the export function</li>
+                    </ul>
+                    
+                    <div class="form-group">
+                        <label>Select Officer</label>
+                        <select id="importOfficerId">
+                            <option value="">-- Choose an officer --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Upload Excel File</label>
+                        <input type="file" id="importFile" accept=".xlsx,.xls" style="padding: var(--spacing-md); border: 2px dashed var(--border-color); border-radius: var(--radius); cursor: pointer;">
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="importPDS()">Import PDS Data</button>
+                </div>
+            </div>
+            
+            <div style="padding: var(--spacing-lg); background-color: var(--warning-bg); border-radius: var(--radius); border-left: 4px solid var(--warning); margin-top: var(--spacing-lg);">
+                <strong>⚠️ Important:</strong> Importing will overwrite existing data for the selected officer. Make sure to backup first using the Settings page.
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTemplates();
+            loadOfficersForExport();
+            loadOfficersForImport();
+        });
+        
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').style.display = 'block';
+            event.target.classList.add('active');
+        }
+        
+        function addField() {
+            const container = document.getElementById('fieldsContainer');
+            const fieldDiv = document.createElement('div');
+            fieldDiv.className = 'field-input-group';
+            fieldDiv.innerHTML = `
+                <input type="text" class="field-input" placeholder="Field Name">
+                <select class="field-type">
+                    <option value="text">Text</option>
+                    <option value="number">Number</option>
+                    <option value="date">Date</option>
+                    <option value="yes/no">Yes/No</option>
+                </select>
+                <button class="btn btn-danger" onclick="removeField(this)" style="min-width: 100px;">Remove</button>
+            `;
+            container.appendChild(fieldDiv);
+        }
+        
+        function removeField(button) {
+            button.closest('.field-input-group').remove();
+        }
+        
+        async function createTemplate() {
+            const templateName = document.getElementById('templateName').value.trim();
+            if (!templateName) {
+                alert('Please enter a template name');
+                return;
+            }
+            
+            const fields = [];
+            document.querySelectorAll('.field-input-group').forEach(group => {
+                const name = group.querySelector('.field-input').value.trim();
+                const type = group.querySelector('.field-type').value;
+                if (name) {
+                    fields.push({ name, type });
+                }
+            });
+            
+            if (fields.length === 0) {
+                alert('Please add at least one field');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/excel/create-custom-template', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ template_name: templateName, fields })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Template created successfully!');
+                    document.getElementById('templateName').value = '';
+                    document.getElementById('fieldsContainer').innerHTML = `
+                        <div class="field-input-group">
+                            <input type="text" class="field-input" placeholder="Field Name">
+                            <select class="field-type">
+                                <option value="text">Text</option>
+                                <option value="number">Number</option>
+                                <option value="date">Date</option>
+                                <option value="yes/no">Yes/No</option>
+                            </select>
+                            <button class="btn btn-danger" onclick="removeField(this)" style="min-width: 100px;">Remove</button>
+                        </div>
+                    `;
+                    loadTemplates();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('[v0] Error creating template:', error);
+                alert('Error creating template');
+            }
+        }
+        
+        async function loadTemplates() {
+            try {
+                const response = await fetch('/api/excel/templates');
+                const templates = await response.json();
+                
+                const container = document.getElementById('templatesContainer');
+                if (templates.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-muted);">No templates created yet.</p>';
+                    return;
+                }
+                
+                container.innerHTML = templates.map(t => `
+                    <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-color);">
+                        <strong>${t.template_name}</strong>
+                        <p style="color: var(--text-muted); margin: var(--spacing-sm) 0;">Fields: ${t.template_fields ? JSON.parse(t.template_fields).map(f => f.name).join(', ') : 'N/A'}</p>
+                        <small>Created: ${new Date(t.created_date).toLocaleDateString()}</small>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('[v0] Error loading templates:', error);
+            }
+        }
+        
+        async function loadOfficersForExport() {
+            try {
+                const response = await fetch('/officers');
+                const officers = await response.json();
+                
+                const container = document.getElementById('officersCheckboxContainer');
+                if (officers.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-muted);">No officers available.</p>';
+                    return;
+                }
+                
+                container.innerHTML = officers.map(o => `
+                    <label style="display: flex; align-items: center; padding: var(--spacing-sm); cursor: pointer;">
+                        <input type="checkbox" class="officer-checkbox" value="${o.id}" style="margin-right: var(--spacing-md); cursor: pointer;">
+                        ${o.first_name} ${o.last_name} (${o.position || 'N/A'})
+                    </label>
+                `).join('');
+            } catch (error) {
+                console.error('[v0] Error loading officers:', error);
+            }
+        }
+        
+        async function loadOfficersForImport() {
+            try {
+                const response = await fetch('/officers');
+                const officers = await response.json();
+                
+                const select = document.getElementById('importOfficerId');
+                select.innerHTML = '<option value="">-- Choose an officer --</option>';
+                
+                officers.forEach(o => {
+                    const option = document.createElement('option');
+                    option.value = o.id;
+                    option.textContent = `${o.first_name} ${o.last_name}`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('[v0] Error loading officers:', error);
+            }
+        }
+        
+        function selectAllOfficers() {
+            document.querySelectorAll('.officer-checkbox').forEach(cb => cb.checked = true);
+        }
+        
+        function deselectAllOfficers() {
+            document.querySelectorAll('.officer-checkbox').forEach(cb => cb.checked = false);
+        }
+        
+        async function exportOfficers() {
+            const selectedIds = Array.from(document.querySelectorAll('.officer-checkbox:checked')).map(cb => parseInt(cb.value));
+            
+            if (selectedIds.length === 0) {
+                alert('Please select at least one officer');
+                return;
+            }
+            
+            const exportType = document.getElementById('exportType').value;
+            
+            try {
+                const response = await fetch('/api/excel/bulk-export', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ officer_ids: selectedIds, export_type: exportType })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    // Download file
+                    window.location.href = data.download_url;
+                    alert('Export completed! File will download shortly.');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('[v0] Error exporting:', error);
+                alert('Error exporting data');
+            }
+        }
+        
+        async function importPDS() {
+            const officerId = document.getElementById('importOfficerId').value;
+            const file = document.getElementById('importFile').files[0];
+            
+            if (!officerId) {
+                alert('Please select an officer');
+                return;
+            }
+            
+            if (!file) {
+                alert('Please select an Excel file');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('officer_id', officerId);
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/api/excel/import-pds', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('PDS imported successfully!');
+                    document.getElementById('importFile').value = '';
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('[v0] Error importing:', error);
+                alert('Error importing data');
+            }
+        }
+        
+        // Styling for field inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            const style = document.createElement('style');
+            style.textContent = `
+                .field-input-group {
+                    display: flex;
+                    gap: var(--spacing-md);
+                    margin-bottom: var(--spacing-md);
+                    align-items: center;
+                }
+                
+                .field-input-group .field-input {
+                    flex: 2;
+                    padding: var(--spacing-md);
+                    border: 1px solid var(--border-color);
+                    border-radius: var(--radius);
+                    font-size: 14px;
+                }
+                
+                .field-input-group .field-type {
+                    flex: 1;
+                    padding: var(--spacing-md);
+                    border: 1px solid var(--border-color);
+                    border-radius: var(--radius);
+                    font-size: 14px;
+                }
+                
+                .tabs {
+                    display: flex;
+                    gap: var(--spacing-md);
+                    border-bottom: 2px solid var(--border-color);
+                }
+                
+                .tab-button {
+                    padding: var(--spacing-md) var(--spacing-lg);
+                    background: none;
+                    border: none;
+                    border-bottom: 3px solid transparent;
+                    cursor: pointer;
+                    font-weight: 600;
+                    color: var(--text-muted);
+                    transition: all 0.2s;
+                }
+                
+                .tab-button.active {
+                    color: var(--primary);
+                    border-bottom-color: var(--primary);
+                }
+                
+                .tab-button:hover {
+                    color: var(--primary);
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

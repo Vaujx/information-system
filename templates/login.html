@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Botolan MPS Information System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="login-logo">MPS</div>
+                <h1>Botolan MPS</h1>
+                <p>Information System</p>
+            </div>
+            
+            {% if error %}
+                <div class="alert alert-danger">
+                    {{ error }}
+                </div>
+            {% endif %}
+            
+            <form method="POST" action="{{ url_for('login') }}" onsubmit="return validateForm()">
+                <div class="form-group">
+                    <label for="password" class="required">Admin Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        required 
+                        autofocus
+                        placeholder="Enter admin password"
+                    >
+                    <p class="help-text">Default password: <strong>admin</strong></p>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+            </form>
+            
+            <div style="margin-top: var(--spacing-lg); text-align: center;">
+                <a href="{{ url_for('forgot_password') }}" style="color: #0066CC; text-decoration: none; font-size: var(--text-sm);">Forgot Password?</a>
+            </div>
+            
+            <div style="margin-top: var(--spacing-lg); padding-top: var(--spacing-lg); border-top: 1px solid var(--border-light); text-align: center; color: var(--text-gray); font-size: var(--text-sm);">
+                <p>Municipal Police Station<br>Information Management System v1.0</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function validateForm() {
+            const password = document.getElementById('password').value.trim();
+            if (!password) {
+                alert('Password is required');
+                return false;
+            }
+            return true;
+        }
+        
+        // Focus on password field when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('password').focus();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officer Details - Botolan MPS Information System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-lg);
+        }
+        
+        .detail-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+            overflow: hidden;
+        }
+        
+        .detail-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .info-group {
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .info-label {
+            color: var(--text-gray);
+            font-size: var(--text-sm);
+            margin-bottom: var(--spacing-xs);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .info-value {
+            font-size: var(--text-base);
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+            margin-top: var(--spacing-lg);
+        }
+        
+        .action-buttons .btn {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid var(--border-light);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: var(--text-gray);
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            border-bottom-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: slideDown 0.2s;
+        }
+        
+        .file-list {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md);
+            background-color: var(--bg-light);
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .file-info {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .file-date {
+            font-size: var(--text-sm);
+            color: var(--text-gray);
+            margin-top: var(--spacing-xs);
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+        
+        .drop-zone {
+            border: 2px dashed var(--border-gray);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: var(--primary-blue);
+            background-color: var(--bg-light);
+        }
+        
+        @media (max-width: 768px) {
+            .detail-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+            }
+            
+            .tabs {
+                overflow-x: auto;
+            }
+            
+            .tab {
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <div class="navbar-brand">
+                    <div class="navbar-brand-icon">MPS</div>
+                    <span>Botolan MPS</span>
+                </div>
+                <ul class="navbar-menu">
+                    <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('officers_list') }}" class="active">Officers</a></li>
+                    <li><a href="#settings">Settings</a></li>
+                </ul>
+                <div class="navbar-right">
+                    <div class="user-menu">
+                        <div class="user-avatar">A</div>
+                        <a href="{{ url_for('logout') }}" style="color: white;">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="container" style="padding-top: var(--spacing-2xl); padding-bottom: var(--spacing-2xl);">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="{{ url_for('officers_list') }}">Officers</a>
+            <span class="separator">/</span>
+            <span id="officerNameBreadcrumb" class="active">Officer Details</span>
+        </div>
+        
+        <!-- Officer Header with Image and Info -->
+        <div class="detail-layout" style="margin-bottom: var(--spacing-2xl);">
+            <div>
+                <div class="detail-image" id="officerImage">
+                    <span id="avatarInitials">--</span>
+                </div>
+                <button class="btn btn-secondary btn-block" style="margin-top: var(--spacing-lg);" onclick="document.getElementById('pictureUpload').click()">
+                    Upload Picture
+                </button>
+                <input type="file" id="pictureUpload" accept="image/*" style="display:none;" onchange="uploadPicture(event)">
+            </div>
+            
+            <div>
+                <h1 id="officerName" style="margin-bottom: var(--spacing-lg);">-</h1>
+                
+                <div class="info-group">
+                    <div class="info-label">Rank</div>
+                    <div class="info-value" id="officerRank">-</div>
+                </div>
+                
+                <div class="info-group">
+                    <div class="info-label">Position</div>
+                    <div class="info-value" id="officerPosition">-</div>
+                </div>
+                
+                <div class="info-group">
+                    <div class="info-label">Badge Number</div>
+                    <div class="info-value" id="officerBadge">-</div>
+                </div>
+                
+                <div class="info-group">
+                    <div class="info-label">Email</div>
+                    <div class="info-value" id="officerEmail">-</div>
+                </div>
+                
+                <div class="info-group">
+                    <div class="info-label">Contact Mobile</div>
+                    <div class="info-value" id="officerMobile">-</div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="openPDSForm()">View/Edit PDS</button>
+                    <button class="btn btn-primary" onclick="openSALNForm()">View/Edit SALN</button>
+                    <button class="btn btn-success" onclick="exportToExcel()">Export to Excel</button>
+                    <button class="btn btn-secondary" onclick="editOfficerInfo()">Edit Info</button>
+                    <button class="btn btn-danger" onclick="deleteOfficer()">Delete</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tabs for Documents and Attachments -->
+        <div class="card">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab(event, 'pds')">Personal Data Sheet (PDS)</div>
+                <div class="tab" onclick="switchTab(event, 'saln')">SALN</div>
+                <div class="tab" onclick="switchTab(event, 'customTemplates')">Custom Templates</div>
+                <div class="tab" onclick="switchTab(event, 'attachments')">Attachments & Files</div>
+            </div>
+            
+            <!-- PDS Tab -->
+            <div id="pds" class="tab-content active">
+                <div class="card-body">
+                    <div id="pdsStatus" style="text-align: center; padding: var(--spacing-lg); color: var(--text-gray);">
+                        No PDS data yet. Click "View/Edit PDS" button above to create one.
+                    </div>
+                    <div id="pdsPreview" style="display:none;"></div>
+                </div>
+            </div>
+            
+            <!-- SALN Tab -->
+            <div id="saln" class="tab-content">
+                <div class="card-body">
+                    <div id="salnStatus" style="text-align: center; padding: var(--spacing-lg); color: var(--text-gray);">
+                        No SALN data yet. Click "View/Edit SALN" button above to create one.
+                    </div>
+                    <div id="salnPreview" style="display:none;"></div>
+                </div>
+            </div>
+            
+            <!-- Custom Templates Tab -->
+            <div id="customTemplates" class="tab-content">
+                <div class="card-body">
+                    <h3 style="margin-bottom: var(--spacing-lg);">Available Custom Templates</h3>
+                    <p style="color: var(--text-gray); margin-bottom: var(--spacing-lg);">Download templates to fill in data for this officer</p>
+                    <div id="customTemplatesList" style="display: grid; gap: var(--spacing-md);">
+                        <p style="color: var(--text-gray); text-align: center; padding: var(--spacing-lg);">Loading templates...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Attachments Tab -->
+            <div id="attachments" class="tab-content">
+                <div class="card-body">
+                    <h3 style="margin-bottom: var(--spacing-lg);">Upload Files</h3>
+                    <div class="drop-zone" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onclick="document.getElementById('fileUpload').click()">
+                        <div style="font-size: var(--text-2xl); margin-bottom: var(--spacing-md);">📁</div>
+                        <p><strong>Drag files here or click to upload</strong></p>
+                        <p style="color: var(--text-gray); font-size: var(--text-sm);">Supported: PDF, Images, Documents, Excel files</p>
+                    </div>
+                    <input type="file" id="fileUpload" multiple style="display:none;" onchange="uploadAttachments(event)">
+                    
+                    <h3 style="margin: var(--spacing-2xl) 0 var(--spacing-lg);">Files & Attachments</h3>
+                    <div id="filesList" class="file-list">
+                        <p style="color: var(--text-gray); text-align: center; padding: var(--spacing-lg);">No files uploaded yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        const officerId = {{ officer_id }};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadOfficerDetails();
+        });
+        
+        async function loadOfficerDetails() {
+            try {
+                const response = await fetch(`/officers/${officerId}`);
+                if (!response.ok) throw new Error('Failed to load officer');
+                
+                const officer = await response.json();
+                displayOfficerInfo(officer);
+                displayAttachments(officer.attachments);
+                loadPDSData();
+                loadSALNData();
+                loadCustomTemplates();
+            } catch (error) {
+                console.error('[v0] Error loading officer:', error);
+                alert('Error loading officer details');
+            }
+        }
+        
+        async function loadPDSData() {
+            try {
+                const response = await fetch(`/api/officers/${officerId}/pds`);
+                if (!response.ok) {
+                    document.getElementById('pdsStatus').style.display = 'block';
+                    document.getElementById('pdsPreview').style.display = 'none';
+                    return;
+                }
+                
+                const pds = await response.json();
+                displayPDSData(pds);
+            } catch (error) {
+                console.error('[v0] Error loading PDS:', error);
+            }
+        }
+        
+        function displayPDSData(pds) {
+            const preview = document.getElementById('pdsPreview');
+            const status = document.getElementById('pdsStatus');
+            
+            const personal = JSON.parse(pds.personal_info || '{}');
+            const family = JSON.parse(pds.family_info || '{}');
+            const education = JSON.parse(pds.education || '{}');
+            const work = JSON.parse(pds.work_experience || '{}');
+            
+            preview.innerHTML = `
+                <div style="padding: var(--spacing-lg);">
+                    <h3>Personal Information</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); margin-bottom: var(--spacing-lg);">
+                        <div><strong>Name:</strong> ${personal.first_name || '-'} ${personal.middle_name || '-'} ${personal.surname || '-'}</div>
+                        <div><strong>Date of Birth:</strong> ${personal.date_of_birth || '-'}</div>
+                        <div><strong>Civil Status:</strong> ${personal.civil_status || '-'}</div>
+                        <div><strong>Citizenship:</strong> ${personal.citizenship || '-'}</div>
+                    </div>
+                    
+                    <h3>Family Background</h3>
+                    <div style="display: grid; grid-template-columns: 1fr; gap: var(--spacing-md); margin-bottom: var(--spacing-lg);">
+                        <div><strong>Spouse:</strong> ${family.spouse_name || '-'}</div>
+                        <div><strong>Father:</strong> ${family.father_name || '-'}</div>
+                        <div><strong>Mother:</strong> ${family.mother_name || '-'}</div>
+                    </div>
+                    
+                    <h3>Education</h3>
+                    <div style="display: grid; grid-template-columns: 1fr; gap: var(--spacing-md); margin-bottom: var(--spacing-lg);">
+                        <div><strong>Elementary:</strong> ${education.elementary_school || '-'}</div>
+                        <div><strong>High School:</strong> ${education.high_school || '-'}</div>
+                        <div><strong>College:</strong> ${education.college_name || '-'}</div>
+                    </div>
+                    
+                    <h3>Work Experience</h3>
+                    <div style="display: grid; grid-template-columns: 1fr; gap: var(--spacing-md);">
+                        <div><strong>Current Position:</strong> ${work.current_position || '-'}</div>
+                        <div><strong>Department:</strong> ${work.department || '-'}</div>
+                        <div><strong>Years in Service:</strong> ${work.years_in_service || '-'}</div>
+                    </div>
+                </div>
+            `;
+            
+            preview.style.display = 'block';
+            status.style.display = 'none';
+        }
+        
+        async function loadSALNData() {
+            try {
+                const response = await fetch(`/api/officers/${officerId}/saln`);
+                if (!response.ok) {
+                    document.getElementById('salnStatus').style.display = 'block';
+                    document.getElementById('salnPreview').style.display = 'none';
+                    return;
+                }
+                
+                const saln = await response.json();
+                displaySALNData(saln);
+            } catch (error) {
+                console.error('[v0] Error loading SALN:', error);
+            }
+        }
+        
+        function displaySALNData(saln) {
+            const preview = document.getElementById('salnPreview');
+            const status = document.getElementById('salnStatus');
+            
+            const data = JSON.parse(saln.saln_data || '{}');
+            const totalAssets = (parseFloat(data.real_properties_value || 0) + parseFloat(data.personal_properties_value || 0) + parseFloat(data.cash_deposits || 0) + parseFloat(data.investments || 0));
+            const totalLiabilities = (parseFloat(data.mortgages || 0) + parseFloat(data.other_loans || 0));
+            
+            preview.innerHTML = `
+                <div style="padding: var(--spacing-lg);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                        <h3 style="margin: 0;">Assets & Liabilities Summary</h3>
+                        <button class="btn btn-primary" onclick="editSALN()" style="padding: var(--spacing-md) var(--spacing-lg);">Edit SALN</button>
+                    </div>
+                    
+                    <h4>Assets</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); margin-bottom: var(--spacing-lg); padding: var(--spacing-md); background: var(--bg-light); border-radius: var(--radius-md);">
+                        <div><strong>Real Properties:</strong> ₱${parseFloat(data.real_properties_value || 0).toFixed(2)}</div>
+                        <div><strong>Personal Properties:</strong> ₱${parseFloat(data.personal_properties_value || 0).toFixed(2)}</div>
+                        <div><strong>Cash & Bank Deposits:</strong> ₱${parseFloat(data.cash_deposits || 0).toFixed(2)}</div>
+                        <div><strong>Investments:</strong> ₱${parseFloat(data.investments || 0).toFixed(2)}</div>
+                    </div>
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <strong>Total Assets: ₱${totalAssets.toFixed(2)}</strong>
+                    </div>
+                    
+                    <h4>Liabilities</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); margin-bottom: var(--spacing-lg); padding: var(--spacing-md); background: var(--bg-light); border-radius: var(--radius-md);">
+                        <div><strong>Mortgages:</strong> ₱${parseFloat(data.mortgages || 0).toFixed(2)}</div>
+                        <div><strong>Other Loans:</strong> ₱${parseFloat(data.other_loans || 0).toFixed(2)}</div>
+                    </div>
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <strong>Total Liabilities: ₱${totalLiabilities.toFixed(2)}</strong>
+                    </div>
+                    
+                    <div style="padding: var(--spacing-lg); background: linear-gradient(135deg, #e3f2fd, #bbdefb); border-radius: var(--radius-md); border-left: 4px solid var(--primary-blue);">
+                        <h4 style="margin-top: 0; color: var(--primary-blue);">Net Worth</h4>
+                        <div style="font-size: 1.5em; font-weight: bold; color: var(--primary-blue);">
+                            ₱${(totalAssets - totalLiabilities).toFixed(2)}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            preview.style.display = 'block';
+            status.style.display = 'none';
+        }
+        
+        async function loadCustomTemplates() {
+            try {
+                const response = await fetch('/api/excel/templates');
+                if (!response.ok) return;
+                
+                const templates = await response.json();
+                const customTemplatesDiv = document.getElementById('customTemplatesList');
+                
+                if (!customTemplatesDiv) return;
+                
+                if (!templates || templates.length === 0) {
+                    customTemplatesDiv.innerHTML = '<p style="color: var(--text-gray); text-align: center; padding: var(--spacing-lg);">No custom templates available. Create one in Excel Templates section.</p>';
+                    return;
+                }
+                
+                customTemplatesDiv.innerHTML = templates.map(template => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--spacing-md); background: var(--bg-light); border-radius: var(--radius-md); border-left: 4px solid var(--primary-blue);">
+                        <div>
+                            <strong>${template.template_name}</strong>
+                            <div style="font-size: var(--text-sm); color: var(--text-gray); margin-top: var(--spacing-xs);">Created: ${new Date(template.created_date).toLocaleDateString()}</div>
+                        </div>
+                        <div style="display: flex; gap: var(--spacing-md);">
+                            <button class="btn btn-primary" onclick="fillTemplate(${template.id})">Fill</button>
+                            <button class="btn btn-secondary" onclick="downloadTemplate(${template.id})">Download</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('[v0] Error loading templates:', error);
+            }
+        }
+        
+        function fillTemplate(templateId) {
+            // Open template filling modal
+            fetch(`/api/excel/fill-template/${templateId}/${officerId}`)
+                .then(response => response.blob())
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `template_${templateId}_${officerId}.xlsx`;
+                    a.click();
+                    showTemplateFillingForm(templateId);
+                });
+        }
+        
+        function showTemplateFillingForm(templateId) {
+            // Shows a form to manually fill template data
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;';
+            
+            modal.innerHTML = `
+                <div style="background: white; border-radius: var(--radius-lg); padding: var(--spacing-2xl); max-width: 600px; width: 90%;">
+                    <h2>Fill Template</h2>
+                    <p style="color: var(--text-gray); margin-bottom: var(--spacing-lg);">Download the template, fill it with data, and upload it back</p>
+                    <p style="background: var(--bg-light); padding: var(--spacing-lg); border-radius: var(--radius-md); margin-bottom: var(--spacing-lg);">
+                        <strong>Template downloaded!</strong> Open the file, fill in the data, and save it.
+                    </p>
+                    <button class="btn btn-primary" onclick="this.parentElement.parentElement.remove()" style="width: 100%;">Close</button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+        
+        function downloadTemplate(templateId) {
+            window.location.href = `/api/excel/download-template/${templateId}`;
+        }
+        
+        function editSALN() {
+            const modal = document.createElement('div');
+            modal.id = 'editSALNModal';
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;';
+            
+            modal.innerHTML = `
+                <div style="background: white; border-radius: var(--radius-lg); padding: var(--spacing-2xl); max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                    <h2>Edit SALN Information</h2>
+                    <form id="editSALNForm" onsubmit="saveSALNData(event)">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md); margin-bottom: var(--spacing-lg);">
+                            <div class="form-group">
+                                <label>Real Properties (₱)</label>
+                                <input type="number" id="realProperties" step="0.01" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                            </div>
+                            <div class="form-group">
+                                <label>Personal Properties (₱)</label>
+                                <input type="number" id="personalProperties" step="0.01" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                            </div>
+                            <div class="form-group">
+                                <label>Cash & Bank Deposits (₱)</label>
+                                <input type="number" id="cashDeposits" step="0.01" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                            </div>
+                            <div class="form-group">
+                                <label>Investments (₱)</label>
+                                <input type="number" id="investments" step="0.01" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                            </div>
+                            <div class="form-group">
+                                <label>Mortgages (₱)</label>
+                                <input type="number" id="mortgages" step="0.01" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                            </div>
+                            <div class="form-group">
+                                <label>Other Loans (₱)</label>
+                                <input type="number" id="otherLoans" step="0.01" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: var(--spacing-md);">
+                            <button type="submit" class="btn btn-primary" style="flex: 1;">Save</button>
+                            <button type="button" class="btn btn-secondary" onclick="closeSALNModal()" style="flex: 1;">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            modal.onclick = (e) => {
+                if (e.target === modal) closeSALNModal();
+            };
+        }
+        
+        function closeSALNModal() {
+            const modal = document.getElementById('editSALNModal');
+            if (modal) modal.remove();
+        }
+        
+        async function saveSALNData(event) {
+            event.preventDefault();
+            
+            const salnData = {
+                real_properties_value: parseFloat(document.getElementById('realProperties').value) || 0,
+                personal_properties_value: parseFloat(document.getElementById('personalProperties').value) || 0,
+                cash_deposits: parseFloat(document.getElementById('cashDeposits').value) || 0,
+                investments: parseFloat(document.getElementById('investments').value) || 0,
+                mortgages: parseFloat(document.getElementById('mortgages').value) || 0,
+                other_loans: parseFloat(document.getElementById('otherLoans').value) || 0
+            };
+            
+            try {
+                const response = await fetch(`/api/officers/${officerId}/saln`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(salnData)
+                });
+                
+                if (!response.ok) throw new Error('Update failed');
+                
+                alert('SALN data saved successfully!');
+                closeSALNModal();
+                loadSALNData();
+            } catch (error) {
+                console.error('[v0] Error saving SALN:', error);
+                alert('Error saving SALN data');
+            }
+        }
+        
+        function displayOfficerInfo(officer) {
+            document.getElementById('officerName').textContent = `${officer.first_name} ${officer.last_name}`;
+            document.getElementById('officerNameBreadcrumb').textContent = `${officer.first_name} ${officer.last_name}`;
+            document.getElementById('officerRank').textContent = officer.rank || '-';
+            document.getElementById('officerPosition').textContent = officer.position || '-';
+            document.getElementById('officerBadge').textContent = officer.badge_number || '-';
+            document.getElementById('officerEmail').textContent = officer.email || '-';
+            document.getElementById('officerMobile').textContent = officer.contact_mobile || '-';
+            
+            // Set avatar
+            const initials = `${officer.first_name.charAt(0)}${officer.last_name.charAt(0)}`.toUpperCase();
+            document.getElementById('avatarInitials').textContent = initials;
+            
+            // Set picture if available
+            if (officer.profile_picture_path) {
+                const img = document.createElement('img');
+                img.src = `/${officer.profile_picture_path}`;
+                img.alt = `${officer.first_name} ${officer.last_name}`;
+                document.getElementById('officerImage').innerHTML = '';
+                document.getElementById('officerImage').appendChild(img);
+            }
+        }
+        
+        function displayAttachments(attachments) {
+            const filesList = document.getElementById('filesList');
+            
+            if (!attachments || attachments.length === 0) {
+                filesList.innerHTML = '<p style="color: var(--text-gray); text-align: center; padding: var(--spacing-lg);">No files uploaded yet</p>';
+                return;
+            }
+            
+            filesList.innerHTML = attachments.map(file => {
+                const date = new Date(file.uploaded_date).toLocaleDateString();
+                return `
+                    <div class="file-item">
+                        <div class="file-info">
+                            <div class="file-name">${file.file_name}</div>
+                            <div class="file-date">Uploaded: ${date} | Type: ${file.category}</div>
+                        </div>
+                        <div class="file-actions">
+                            <a href="/${file.file_path}" class="btn btn-small btn-secondary" download>Download</a>
+                            <button class="btn btn-small btn-danger" onclick="deleteFile(${file.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function switchTab(event, tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        async function uploadPicture(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('picture', file);
+            
+            try {
+                const response = await fetch(`/api/officers/${officerId}/upload-picture`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) throw new Error('Upload failed');
+                
+                alert('Picture uploaded successfully!');
+                loadOfficerDetails();
+            } catch (error) {
+                console.error('[v0] Error uploading picture:', error);
+                alert('Error uploading picture');
+            }
+        }
+        
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('dragover');
+        }
+        
+        function handleDragLeave(event) {
+            event.currentTarget.classList.remove('dragover');
+        }
+        
+        function handleDrop(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+            
+            const files = event.dataTransfer.files;
+            uploadFiles(files);
+        }
+        
+        async function uploadAttachments(event) {
+            const files = event.target.files;
+            uploadFiles(files);
+        }
+        
+        async function uploadFiles(files) {
+            if (files.length === 0) return;
+            
+            for (let file of files) {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                try {
+                    const response = await fetch(`/api/officers/${officerId}/upload-attachment`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (!response.ok) throw new Error('Upload failed');
+                } catch (error) {
+                    console.error(`[v0] Error uploading ${file.name}:`, error);
+                }
+            }
+            
+            alert(`${files.length} file(s) uploaded successfully!`);
+            loadOfficerDetails();
+        }
+        
+        async function deleteFile(attachmentId) {
+            if (!confirm('Are you sure you want to delete this file?')) return;
+            
+            try {
+                const response = await fetch(`/api/attachments/${attachmentId}/delete`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) throw new Error('Delete failed');
+                
+                alert('File deleted successfully!');
+                loadOfficerDetails();
+            } catch (error) {
+                console.error('[v0] Error deleting file:', error);
+                alert('Error deleting file');
+            }
+        }
+        
+        function openPDSForm() {
+            window.location.href = `/pds?officer_id=${officerId}`;
+        }
+        
+        function openSALNForm() {
+            window.location.href = `/saln?officer_id=${officerId}`;
+        }
+        
+        async function exportToExcel() {
+            try {
+                const response = await fetch(`/api/excel/create-pds/${officerId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Download the file
+                    window.location.href = data.download_url;
+                    alert('PDS export completed! Your file will download shortly.');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('[v0] Export error:', error);
+                alert('Error exporting PDS to Excel');
+            }
+        }
+        
+        function editOfficerInfo() {
+            const officer = {
+                first_name: document.getElementById('officerName').textContent.split(' ')[0],
+                last_name: document.getElementById('officerName').textContent.split(' ')[1] || '',
+                rank: document.getElementById('officerRank').textContent,
+                position: document.getElementById('officerPosition').textContent,
+                badge_number: document.getElementById('officerBadge').textContent,
+                email: document.getElementById('officerEmail').textContent,
+                contact_mobile: document.getElementById('officerMobile').textContent
+            };
+            
+            const modal = document.createElement('div');
+            modal.id = 'editOfficerModal';
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;';
+            
+            modal.innerHTML = `
+                <div style="background: white; border-radius: var(--radius-lg); padding: var(--spacing-2xl); max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                    <h2 style="margin-bottom: var(--spacing-lg);">Edit Officer Information</h2>
+                    
+                    <form id="editOfficerForm" onsubmit="saveOfficerInfo(event)">
+                        <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                            <label>First Name</label>
+                            <input type="text" id="editFirstName" value="${officer.first_name}" required style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                            <label>Last Name</label>
+                            <input type="text" id="editLastName" value="${officer.last_name}" required style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                            <label>Badge Number</label>
+                            <input type="text" id="editBadgeNumber" value="${officer.badge_number}" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                            <label>Rank</label>
+                            <input type="text" id="editRank" value="${officer.rank}" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                            <label>Position</label>
+                            <input type="text" id="editPosition" value="${officer.position}" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                            <label>Email</label>
+                            <input type="email" id="editEmail" value="${officer.email}" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: var(--spacing-lg);">
+                            <label>Mobile</label>
+                            <input type="tel" id="editMobile" value="${officer.contact_mobile}" style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+                        </div>
+                        
+                        <div style="display: flex; gap: var(--spacing-md);">
+                            <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+                            <button type="button" class="btn btn-secondary" onclick="closeEditModal()" style="flex: 1;">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            modal.onclick = (e) => {
+                if (e.target === modal) closeEditModal();
+            };
+        }
+        
+        function closeEditModal() {
+            const modal = document.getElementById('editOfficerModal');
+            if (modal) modal.remove();
+        }
+        
+        async function saveOfficerInfo(event) {
+            event.preventDefault();
+            
+            const updatedData = {
+                first_name: document.getElementById('editFirstName').value,
+                last_name: document.getElementById('editLastName').value,
+                badge_number: document.getElementById('editBadgeNumber').value,
+                rank: document.getElementById('editRank').value,
+                position: document.getElementById('editPosition').value,
+                email: document.getElementById('editEmail').value,
+                contact_mobile: document.getElementById('editMobile').value
+            };
+            
+            try {
+                const response = await fetch(`/api/officers/${officerId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updatedData)
+                });
+                
+                if (!response.ok) throw new Error('Update failed');
+                
+                alert('Officer information updated successfully!');
+                closeEditModal();
+                loadOfficerDetails();
+            } catch (error) {
+                console.error('[v0] Error saving officer info:', error);
+                alert('Error saving officer information');
+            }
+        }
+        
+        function deleteOfficer() {
+            if (!confirm('Are you sure you want to delete this officer? This action cannot be undone.')) return;
+            
+            fetch(`/api/officers/${officerId}`, {
+                method: 'DELETE'
+            }).then(response => {
+                if (response.ok) {
+                    alert('Officer deleted successfully');
+                    window.location.href = '/officers/list';
+                } else {
+                    alert('Error deleting officer');
+                }
+            }).catch(error => {
+                console.error('[v0] Delete error:', error);
+                alert('Error deleting officer');
+            });
+        }
+    </script>
+</body>
+</html>

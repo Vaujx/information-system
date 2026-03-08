@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officers - Botolan MPS Information System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <div class="navbar-brand">
+                    <div class="navbar-brand-icon">MPS</div>
+                    <span>Botolan MPS</span>
+                </div>
+                <ul class="navbar-menu">
+                    <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('officers_list') }}" class="active">Officers</a></li>
+                    <li><a href="{{ url_for('excel_templates') }}">Excel Templates</a></li>
+                    <li><a href="{{ url_for('settings') }}">Settings</a></li>
+                </ul>
+                <div class="navbar-right">
+                    <div class="user-menu">
+                        <div class="user-avatar">A</div>
+                        <a href="{{ url_for('logout') }}" style="color: white;">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="container" style="padding-top: var(--spacing-2xl); padding-bottom: var(--spacing-2xl);">
+        <!-- Header -->
+        <div class="row" style="margin-bottom: var(--spacing-2xl);">
+            <div class="col-full">
+                <h1>Police Officers</h1>
+            </div>
+        </div>
+        
+        <!-- Action Bar -->
+        <div class="card" style="margin-bottom: var(--spacing-2xl);">
+            <div class="card-body">
+                <div style="margin-bottom: var(--spacing-lg);">
+                    <div class="form-group">
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Search by name, badge number, or position..."
+                            onkeyup="applyFilters()"
+                        >
+                    </div>
+                </div>
+                
+                <div class="row" style="margin-bottom: var(--spacing-lg);">
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Rank</label>
+                            <select id="rankFilter" onchange="applyFilters()">
+                                <option value="">All Ranks</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Position</label>
+                            <select id="positionFilter" onchange="applyFilters()">
+                                <option value="">All Positions</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Has PDS</label>
+                            <select id="pdsFilter" onchange="applyFilters()">
+                                <option value="">All</option>
+                                <option value="true">Has PDS</option>
+                                <option value="false">No PDS</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Has SALN</label>
+                            <select id="salnFilter" onchange="applyFilters()">
+                                <option value="">All</option>
+                                <option value="true">Has SALN</option>
+                                <option value="false">No SALN</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: var(--spacing-md); justify-content: space-between;">
+                    <button class="btn btn-secondary" onclick="clearFilters()">Clear Filters</button>
+                    <button class="btn btn-primary" onclick="openAddOfficerModal()">Add New Officer</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Officers Grid -->
+        <div id="officersContainer" class="officer-cards">
+            <div class="loading">
+                <div class="spinner"></div>
+                <span>Loading officers...</span>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Add Officer Modal -->
+    <div id="addOfficerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Officer</h2>
+                <button class="modal-close" onclick="closeAddOfficerModal()">&times;</button>
+            </div>
+            <form onsubmit="addOfficer(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="lastName" class="required">Last Name</label>
+                        <input type="text" id="lastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="firstName" class="required">First Name</label>
+                        <input type="text" id="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="middleName">Middle Name</label>
+                        <input type="text" id="middleName">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="badgeNumber">Badge Number</label>
+                            <input type="text" id="badgeNumber">
+                        </div>
+                        <div class="form-group">
+                            <label for="rank">Rank</label>
+                            <input type="text" id="rank">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="position">Position</label>
+                        <input type="text" id="position">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="contactMobile">Contact Mobile</label>
+                            <input type="text" id="contactMobile">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddOfficerModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Officer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Load officers when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFilterDropdowns();
+            applyFilters();
+        });
+        
+        async function loadFilterDropdowns() {
+            try {
+                // Load ranks
+                const ranksResponse = await fetch('/api/officers/filter/ranks');
+                if (ranksResponse.ok) {
+                    const ranks = await ranksResponse.json();
+                    const rankSelect = document.getElementById('rankFilter');
+                    ranks.forEach(rank => {
+                        const option = document.createElement('option');
+                        option.value = rank;
+                        option.textContent = rank;
+                        rankSelect.appendChild(option);
+                    });
+                }
+                
+                // Load positions
+                const positionsResponse = await fetch('/api/officers/filter/positions');
+                if (positionsResponse.ok) {
+                    const positions = await positionsResponse.json();
+                    const positionSelect = document.getElementById('positionFilter');
+                    positions.forEach(position => {
+                        const option = document.createElement('option');
+                        option.value = position;
+                        option.textContent = position;
+                        positionSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('[v0] Error loading filter options:', error);
+            }
+        }
+        
+        async function applyFilters() {
+            try {
+                const searchQuery = document.getElementById('searchInput').value;
+                const rankFilter = document.getElementById('rankFilter').value;
+                const positionFilter = document.getElementById('positionFilter').value;
+                const pdsFilter = document.getElementById('pdsFilter').value;
+                const salnFilter = document.getElementById('salnFilter').value;
+                
+                const params = new URLSearchParams();
+                if (searchQuery) params.append('q', searchQuery);
+                if (rankFilter) params.append('rank', rankFilter);
+                if (positionFilter) params.append('position', positionFilter);
+                if (pdsFilter) params.append('has_pds', pdsFilter);
+                if (salnFilter) params.append('has_saln', salnFilter);
+                
+                const response = await fetch(`/officers?${params}`);
+                if (!response.ok) throw new Error('Failed to load officers');
+                
+                const officers = await response.json();
+                displayOfficers(officers);
+            } catch (error) {
+                console.error('[v0] Error applying filters:', error);
+                document.getElementById('officersContainer').innerHTML = 
+                    '<div class="alert alert-danger" style="grid-column: 1/-1;">Error loading officers. Please try again.</div>';
+            }
+        }
+        
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('rankFilter').value = '';
+            document.getElementById('positionFilter').value = '';
+            document.getElementById('pdsFilter').value = '';
+            document.getElementById('salnFilter').value = '';
+            applyFilters();
+        }
+        
+        function displayOfficers(officers) {
+            const container = document.getElementById('officersContainer');
+            
+            if (officers.length === 0) {
+                container.innerHTML = '<div class="alert alert-info" style="grid-column: 1/-1;">No officers found. Click "Add New Officer" to get started.</div>';
+                return;
+            }
+            
+            container.innerHTML = officers.map(officer => `
+                <div class="officer-card" onclick="viewOfficer(${officer.id})">
+                    <div class="officer-card-image no-image">
+                        ${officer.profile_picture_path ? 
+                            `<img src="${officer.profile_picture_path}" alt="${officer.first_name} ${officer.last_name}">` :
+                            `<span>${officer.first_name.charAt(0)}${officer.last_name.charAt(0)}</span>`
+                        }
+                    </div>
+                    <div class="officer-card-body">
+                        <div class="officer-name">${officer.first_name} ${officer.last_name}</div>
+                        ${officer.rank ? `<div class="officer-rank">${officer.rank}</div>` : ''}
+                        ${officer.position ? `<div class="officer-position">${officer.position}</div>` : ''}
+                        ${officer.badge_number ? `<span class="officer-badge">Badge: ${officer.badge_number}</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+
+        
+        function viewOfficer(officerId) {
+            window.location.href = `/officers/${officerId}/detail`;
+        }
+        
+        function openAddOfficerModal() {
+            document.getElementById('addOfficerModal').classList.add('active');
+        }
+        
+        function closeAddOfficerModal() {
+            document.getElementById('addOfficerModal').classList.remove('active');
+            document.querySelector('#addOfficerModal form').reset();
+        }
+        
+        async function addOfficer(event) {
+            event.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('last_name', document.getElementById('lastName').value);
+            formData.append('first_name', document.getElementById('firstName').value);
+            formData.append('middle_name', document.getElementById('middleName').value);
+            formData.append('badge_number', document.getElementById('badgeNumber').value);
+            formData.append('rank', document.getElementById('rank').value);
+            formData.append('position', document.getElementById('position').value);
+            formData.append('email', document.getElementById('email').value);
+            formData.append('contact_mobile', document.getElementById('contactMobile').value);
+            
+            try {
+                const response = await fetch('/api/officers', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) throw new Error('Failed to add officer');
+                
+                alert('Officer added successfully!');
+                closeAddOfficerModal();
+                loadOfficers();
+            } catch (error) {
+                console.error('[v0] Error adding officer:', error);
+                alert('Error adding officer. Please try again.');
+            }
+        }
+        
+        // Close modal when clicking outside
+        document.getElementById('addOfficerModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeAddOfficerModal();
+            }
+        });
+    </script>
+</body>
+</html>

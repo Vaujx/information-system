@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Data Sheet (PDS) - Botolan MPS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .pds-header {
+            text-align: center;
+            margin-bottom: var(--spacing-2xl);
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: var(--spacing-lg);
+        }
+        
+        .pds-warning {
+            background-color: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            color: #92400e;
+        }
+        
+        .pds-page-header {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--spacing-lg);
+            font-size: var(--text-sm);
+            text-align: right;
+        }
+        
+        .section-title {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            margin-top: var(--spacing-2xl);
+            margin-bottom: var(--spacing-lg);
+            font-weight: 600;
+            font-size: var(--text-base);
+        }
+        
+        @media print {
+            .navbar, .form-actions, .pds-warning {
+                display: none !important;
+            }
+            body {
+                padding: 0;
+                margin: 0;
+            }
+            main {
+                padding: 0;
+                margin: 0;
+            }
+            .page-content {
+                page-break-after: always;
+                padding: 10mm;
+            }
+        }
+        
+        .form-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-lg);
+        }
+        
+        .form-three-col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-lg);
+        }
+        
+        .form-actions {
+            position: sticky;
+            bottom: 0;
+            background-color: white;
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: flex-end;
+            box-shadow: var(--shadow-lg);
+            z-index: 10;
+        }
+        
+        .required-note {
+            color: var(--accent-red);
+            font-size: var(--text-sm);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .page-tabs {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+            border-bottom: 2px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+        
+        .page-tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            background-color: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-gray);
+            transition: all 0.2s ease;
+        }
+        
+        .page-tab:hover {
+            color: var(--primary-blue);
+        }
+        
+        .page-tab.active {
+            border-bottom-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+        
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        .multi-field-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-weight: 400;
+        }
+        
+        @media (max-width: 768px) {
+            .form-two-col,
+            .form-three-col {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <div class="navbar-brand">
+                    <div class="navbar-brand-icon">MPS</div>
+                    <span>Botolan MPS</span>
+                </div>
+                <div class="navbar-right">
+                    <div class="user-menu">
+                        <div class="user-avatar">A</div>
+                        <a href="{{ url_for('logout') }}" style="color: white;">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="container" style="padding-top: var(--spacing-2xl); padding-bottom: var(--spacing-2xl);">
+        <div class="pds-header">
+            <h1>PERSONAL DATA SHEET (PDS)</h1>
+            <p style="margin-bottom: 0; color: var(--text-gray);">CS FORM 212 (Revised 2025)</p>
+        </div>
+        
+        <div class="pds-warning">
+            <strong>⚠️ WARNING:</strong> Any misrepresentation made in this Personal Data Sheet shall cause the filing of administrative/criminal case/s against the person concerned.
+        </div>
+        
+        <!-- Page Tabs -->
+        <div class="page-tabs">
+            <button class="page-tab active" onclick="switchPage('page1')">Pages 1-2</button>
+            <button class="page-tab" onclick="switchPage('page3')">Page 3</button>
+            <button class="page-tab" onclick="switchPage('page4')">Page 4</button>
+        </div>
+        
+        <form id="pdsForm">
+            <!-- PAGE 1-2 -->
+            <div id="page1" class="page-content active">
+                <div class="pds-page-header">CS FORM 212 (Revised 2025), Pages 1-2 of 4</div>
+                
+                <!-- SECTION I: PERSONAL INFORMATION -->
+                <div class="section-title">I. PERSONAL INFORMATION</div>
+                
+                <div class="form-two-col">
+                    <div class="form-group">
+                        <label>Surname (Family Name)*</label>
+                        <input type="text" name="surname" required>
+                    </div>
+                    <div class="form-group">
+                        <label>First Name*</label>
+                        <input type="text" name="first_name" required>
+                    </div>
+                </div>
+                
+                <div class="form-three-col">
+                    <div class="form-group">
+                        <label>Middle Name</label>
+                        <input type="text" name="middle_name">
+                    </div>
+                    <div class="form-group">
+                        <label>Name Extension (Jr., Sr., etc.)</label>
+                        <input type="text" name="name_extension">
+                    </div>
+                    <div class="form-group">
+                        <label>Badge Number</label>
+                        <input type="text" name="badge_number">
+                    </div>
+                </div>
+                
+                <div class="form-three-col">
+                    <div class="form-group">
+                        <label>Date of Birth (dd/mm/yyyy)*</label>
+                        <input type="date" name="date_of_birth" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Place of Birth</label>
+                        <input type="text" name="place_of_birth">
+                    </div>
+                    <div class="form-group">
+                        <label>Sex at Birth*</label>
+                        <select name="sex_at_birth" required>
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-three-col">
+                    <div class="form-group">
+                        <label>Height (cm)</label>
+                        <input type="number" name="height" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Weight (kg)</label>
+                        <input type="number" name="weight" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Blood Type</label>
+                        <select name="blood_type">
+                            <option value="">Select</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-two-col">
+                    <div class="form-group">
+                        <label>Civil Status*</label>
+                        <select name="civil_status" required>
+                            <option value="">Select</option>
+                            <option value="Single">Single</option>
+                            <option value="Married">Married</option>
+                            <option value="Widowed">Widowed</option>
+                            <option value="Separated">Separated</option>
+                            <option value="Divorced">Divorced</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Citizenship*</label>
+                        <input type="text" name="citizenship" required>
+                    </div>
+                </div>
+                
+                <!-- Government IDs -->
+                <div class="section-title" style="margin-top: var(--spacing-xl);">Government ID Numbers</div>
+                
+                <div class="form-two-col">
+                    <div class="form-group">
+                        <label>GSIS No.</label>
+                        <input type="text" name="gsis_no">
+                    </div>
+                    <div class="form-group">
+                        <label>Pag-IBIG No.</label>
+                        <input type="text" name="pagibig_no">
+                    </div>
+                </div>
+                
+                <div class="form-two-col">
+                    <div class="form-group">
+                        <label>PhilHealth No.</label>
+                        <input type="text" name="philhealth_no">
+                    </div>
+                    <div class="form-group">
+                        <label>TIN No.</label>
+                        <input type="text" name="tin_no">
+                    </div>
+                </div>
+                
+                <!-- Address Information -->
+                <div class="section-title" style="margin-top: var(--spacing-xl);">Address Information</div>
+                
+                <div class="form-group">
+                    <label>Residential Address (House No., Street, Barangay, City/Municipality, Province, Postal Code)*</label>
+                    <textarea name="residential_address" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Permanent Address (House No., Street, Barangay, City/Municipality, Province, Postal Code)</label>
+                    <textarea name="permanent_address" rows="3"></textarea>
+                </div>
+                
+                <!-- Contact Information -->
+                <div class="section-title" style="margin-top: var(--spacing-xl);">Contact Information</div>
+                
+                <div class="form-two-col">
+                    <div class="form-group">
+                        <label>Telephone No.</label>
+                        <input type="tel" name="telephone_no">
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile No.</label>
+                        <input type="tel" name="mobile_no">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email Address*</label>
+                    <input type="email" name="email_address" required>
+                </div>
+                
+                <!-- SECTION II: FAMILY BACKGROUND -->
+                <div class="section-title" style="margin-top: var(--spacing-2xl);">II. FAMILY BACKGROUND</div>
+                
+                <div class="form-group">
+                    <label>Spouse's Name (if applicable)</label>
+                    <input type="text" name="spouse_name">
+                </div>
+                
+                <div class="form-two-col">
+                    <div class="form-group">
+                        <label>Spouse's Occupation</label>
+                        <input type="text" name="spouse_occupation">
+                    </div>
+                    <div class="form-group">
+                        <label>Spouse's Employer/Business Name</label>
+                        <input type="text" name="spouse_employer">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Father's Name</label>
+                    <input type="text" name="father_name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Mother's Name (Maiden Name)</label>
+                    <input type="text" name="mother_name">
+                </div>
+                
+                <!-- SECTION III: EDUCATIONAL BACKGROUND -->
+                <div class="section-title" style="margin-top: var(--spacing-2xl);">III. EDUCATIONAL BACKGROUND</div>
+                
+                <div class="form-group">
+                    <label>Elementary School Attended</label>
+                    <input type="text" name="elementary_school">
+                </div>
+                
+                <div class="form-group">
+                    <label>High School Attended</label>
+                    <input type="text" name="high_school">
+                </div>
+                
+                <div class="form-group">
+                    <label>Vocational/College Degree and Institution</label>
+                    <input type="text" name="vocational_college">
+                </div>
+                
+                <div class="form-group">
+                    <label>Graduate Studies and Institution</label>
+                    <input type="text" name="graduate_studies">
+                </div>
+                
+                <!-- SECTION IV: CIVIL SERVICE ELIGIBILITY -->
+                <div class="section-title" style="margin-top: var(--spacing-2xl);">IV. CIVIL SERVICE ELIGIBILITY</div>
+                
+                <div class="form-group">
+                    <label>Career Service Exams Passed</label>
+                    <textarea name="career_service_exams" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Professional License/Certification</label>
+                    <textarea name="professional_license" rows="3"></textarea>
+                </div>
+            </div>
+            
+            <!-- PAGE 3 -->
+            <div id="page3" class="page-content">
+                <div class="pds-page-header">CS FORM 212 (Revised 2025), Page 3 of 4</div>
+                
+                <!-- SECTION V: WORK EXPERIENCE -->
+                <div class="section-title">V. WORK EXPERIENCE</div>
+                
+                <div class="form-group">
+                    <label>Current/Most Recent Position</label>
+                    <input type="text" name="current_position">
+                </div>
+                
+                <div class="form-three-col">
+                    <div class="form-group">
+                        <label>Years in Current Position</label>
+                        <input type="number" name="years_current_position" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Department/Office</label>
+                        <input type="text" name="department">
+                    </div>
+                    <div class="form-group">
+                        <label>Immediate Supervisor</label>
+                        <input type="text" name="immediate_supervisor">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Previous Work Experience(s) - Enter each on a new line (Position | Company | Years)</label>
+                    <textarea name="previous_work_experience" rows="5" placeholder="E.g., Police Officer | PNP Camp | 2 years"></textarea>
+                </div>
+                
+                <!-- SECTION VI: VOLUNTARY WORK -->
+                <div class="section-title">VI. VOLUNTARY WORK OR INVOLVEMENT IN CIVIC/NON-GOVERNMENT ORGANIZATIONS</div>
+                
+                <div class="form-group">
+                    <label>Name and Address of Organization(s)</label>
+                    <textarea name="volunteer_org_name" rows="3" placeholder="E.g., Red Cross - Botolan Chapter"></textarea>
+                </div>
+                
+                <div class="form-two-col">
+                    <div class="form-group">
+                        <label>Inclusive Dates From (dd/mm/yyyy)</label>
+                        <input type="date" name="volunteer_date_from">
+                    </div>
+                    <div class="form-group">
+                        <label>Inclusive Dates To (dd/mm/yyyy)</label>
+                        <input type="date" name="volunteer_date_to">
+                    </div>
+                </div>
+                
+                <div class="form-two-col">
+                    <div class="form-group">
+                        <label>Number of Hours</label>
+                        <input type="number" name="volunteer_hours" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Position/Nature of Work</label>
+                        <input type="text" name="volunteer_position">
+                    </div>
+                </div>
+                
+                <!-- SECTION VII: LEARNING AND DEVELOPMENT -->
+                <div class="section-title">VII. LEARNING AND DEVELOPMENT (L&D) INTERVENTIONS/TRAINING PROGRAMS ATTENDED</div>
+                
+                <div class="form-group">
+                    <label>Title of Training Program(s) - Enter each on a new line</label>
+                    <textarea name="training_titles" rows="4" placeholder="E.g., NPCS User's Training&#10;Tactical Casualty Care Training"></textarea>
+                </div>
+                
+                <div class="form-three-col">
+                    <div class="form-group">
+                        <label>Training Date From (dd/mm/yyyy)</label>
+                        <input type="date" name="training_date_from">
+                    </div>
+                    <div class="form-group">
+                        <label>Training Date To (dd/mm/yyyy)</label>
+                        <input type="date" name="training_date_to">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Hours</label>
+                        <input type="number" name="training_hours" min="0">
+                    </div>
+                </div>
+                
+                <div class="form-two-col">
+                    <div class="form-group">
+                        <label>Type of L&D (Managerial/Supervisory/Technical/etc.)</label>
+                        <input type="text" name="training_type">
+                    </div>
+                    <div class="form-group">
+                        <label>Conducted/Sponsored By</label>
+                        <input type="text" name="training_sponsored_by">
+                    </div>
+                </div>
+                
+                <!-- SECTION VIII: OTHER INFORMATION -->
+                <div class="section-title">VIII. OTHER INFORMATION</div>
+                
+                <div class="form-group">
+                    <label>Special Skills and Hobbies - Enter each on a new line</label>
+                    <textarea name="special_skills" rows="3" placeholder="E.g., Microsoft Word Literate&#10;Basic Driving&#10;Photography"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Non-Academic Distinctions/Recognition - Enter each on a new line</label>
+                    <textarea name="non_academic_distinctions" rows="3" placeholder="E.g., Police Officer of the Year&#10;Community Service Award"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Membership in Association/Organization(s) - Enter each on a new line</label>
+                    <textarea name="memberships" rows="3" placeholder="E.g., Philippine National Police Association&#10;Rotary Club"></textarea>
+                </div>
+            </div>
+            
+            <!-- PAGE 4 -->
+            <div id="page4" class="page-content">
+                <div class="pds-page-header">CS FORM 212 (Revised 2025), Page 4 of 4</div>
+                
+                <!-- LEGAL & PERSONAL QUESTIONS -->
+                <div class="section-title">LEGAL AND PERSONAL INFORMATION</div>
+                
+                <div class="form-group">
+                    <label>Are you related by consanguinity or affinity to the appointing or recommending authority, or to the chief of bureau or office or to the person who has immediate supervision over you?</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="relation_third_degree" value="Yes"> Yes</label>
+                        <label><input type="radio" name="relation_third_degree" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, give details (within third degree)</label>
+                        <textarea name="relation_third_degree_details" rows="2"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Within the fourth degree (for Local Government Unit - Career Employees)?</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="relation_fourth_degree" value="Yes"> Yes</label>
+                        <label><input type="radio" name="relation_fourth_degree" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, give details (within fourth degree)</label>
+                        <textarea name="relation_fourth_degree_details" rows="2"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Have you ever been found guilty of any administrative offense?</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="admin_offense" value="Yes"> Yes</label>
+                        <label><input type="radio" name="admin_offense" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, give details</label>
+                        <textarea name="admin_offense_details" rows="2"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Have you been criminally charged before any court?</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="criminal_charge" value="Yes"> Yes</label>
+                        <label><input type="radio" name="criminal_charge" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, give details</label>
+                        <textarea name="criminal_charge_details" rows="2"></textarea>
+                    </div>
+                    <div class="form-two-col">
+                        <div class="form-group">
+                            <label>Date Filed (dd/mm/yyyy)</label>
+                            <input type="date" name="criminal_charge_date_filed">
+                        </div>
+                        <div class="form-group">
+                            <label>Status of Case</label>
+                            <input type="text" name="criminal_charge_status">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Have you ever been convicted of any crime or violation of any law?</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="conviction" value="Yes"> Yes</label>
+                        <label><input type="radio" name="conviction" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, give details</label>
+                        <textarea name="conviction_details" rows="2"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Have you ever been separated from the service (resignation, retirement, dismissal, etc.)?</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="separation_service" value="Yes"> Yes</label>
+                        <label><input type="radio" name="separation_service" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, give details</label>
+                        <textarea name="separation_service_details" rows="2"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Have you ever been a candidate in a national or local election held within the last year?</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="election_candidate" value="Yes"> Yes</label>
+                        <label><input type="radio" name="election_candidate" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, give details</label>
+                        <textarea name="election_candidate_details" rows="2"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Have you resigned from government service during the three (3)-month period before the last election?</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="election_resignation" value="Yes"> Yes</label>
+                        <label><input type="radio" name="election_resignation" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, give details</label>
+                        <textarea name="election_resignation_details" rows="2"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Have you acquired the status of an immigrant or permanent resident of another country?</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="immigrant_status" value="Yes"> Yes</label>
+                        <label><input type="radio" name="immigrant_status" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, specify country</label>
+                        <input type="text" name="immigrant_status_country">
+                    </div>
+                </div>
+                
+                <!-- SPECIAL PROVISIONS -->
+                <div class="section-title">SPECIAL PROVISIONS (RA 8371, RA 7277, RA 11861)</div>
+                
+                <div class="form-group">
+                    <label>Are you a member of any indigenous group? (RA 8371)</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="indigenous_member" value="Yes"> Yes</label>
+                        <label><input type="radio" name="indigenous_member" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, please specify</label>
+                        <input type="text" name="indigenous_member_details">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Are you a person with disability? (RA 7277, as amended)</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="person_with_disability" value="Yes"> Yes</label>
+                        <label><input type="radio" name="person_with_disability" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, Disability ID No.</label>
+                        <input type="text" name="person_with_disability_id">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Are you a solo parent? (RA 11861)</label>
+                    <div class="checkbox-group">
+                        <label><input type="radio" name="solo_parent" value="Yes"> Yes</label>
+                        <label><input type="radio" name="solo_parent" value="No"> No</label>
+                    </div>
+                    <div class="form-group">
+                        <label>If YES, Solo Parent ID No.</label>
+                        <input type="text" name="solo_parent_id">
+                    </div>
+                </div>
+                
+                <!-- REFERENCES -->
+                <div class="section-title">REFERENCES</div>
+                
+                <div class="form-group">
+                    <label>Reference Name (Person not related by consanguinity or affinity)</label>
+                    <input type="text" name="reference_name_1">
+                </div>
+                
+                <div class="form-two-col">
+                    <div class="form-group">
+                        <label>Office/Residential Address</label>
+                        <input type="text" name="reference_address_1">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact No./Email</label>
+                        <input type="text" name="reference_contact_1">
+                    </div>
+                </div>
+                
+                <!-- DECLARATION & OATH -->
+                <div class="section-title">DECLARATION</div>
+                
+                <div class="pds-warning">
+                    I declare under oath that I have personally accomplished this Personal Data Sheet which is a true, correct, and complete statement pursuant to the provisions of pertinent laws, rules, and regulations of the Republic of the Philippines. I authorize the agency head/authorized representative to verify/validate the contents stated herein. I agree that any misrepresentation made in this document and its attachments shall cause the filing of administrative/criminal case/s against me.
+                </div>
+                
+                <div class="form-three-col">
+                    <div class="form-group">
+                        <label>Date Accomplished (dd/mm/yyyy)*</label>
+                        <input type="date" name="date_accomplished" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Government Issued ID Type*</label>
+                        <input type="text" name="gov_id_type" placeholder="E.g., Passport, Driver's License" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ID Number*</label>
+                        <input type="text" name="gov_id_number" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Date/Place of Issuance</label>
+                    <input type="text" name="gov_id_issuance_date">
+                </div>
+            </div>
+        </form>
+        
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary" onclick="goBack()">Back</button>
+            <button type="button" class="btn btn-primary" onclick="printPDS()">Print</button>
+            <button type="button" class="btn btn-success" onclick="savePDS()">Save PDS</button>
+        </div>
+    </main>
+    
+    <script>
+        const officerId = new URLSearchParams(window.location.search).get('officer_id');
+        
+        // Load officers when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPDSData();
+        });
+        
+        function switchPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.querySelectorAll('.page-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        async function loadPDSData() {
+            if (!officerId) return;
+            
+            try {
+                const response = await fetch(`/api/officers/${officerId}/pds`);
+                if (response.ok) {
+                    const pdsData = await response.json();
+                    populateForm(pdsData);
+                }
+            } catch (error) {
+                console.error('[v0] Error loading PDS:', error);
+            }
+        }
+        
+        function populateForm(data) {
+            // Merge all sections into single object
+            const allData = {};
+            if (data.personal_info) Object.assign(allData, typeof data.personal_info === 'string' ? JSON.parse(data.personal_info) : data.personal_info);
+            if (data.family_info) Object.assign(allData, typeof data.family_info === 'string' ? JSON.parse(data.family_info) : data.family_info);
+            if (data.education) Object.assign(allData, typeof data.education === 'string' ? JSON.parse(data.education) : data.education);
+            if (data.eligibility) Object.assign(allData, typeof data.eligibility === 'string' ? JSON.parse(data.eligibility) : data.eligibility);
+            if (data.work_experience) Object.assign(allData, typeof data.work_experience === 'string' ? JSON.parse(data.work_experience) : data.work_experience);
+            
+            // Populate form fields
+            Object.keys(allData).forEach(key => {
+                const field = document.querySelector(`[name="${key}"]`);
+                if (field) {
+                    if (field.type === 'radio') {
+                        document.querySelector(`[name="${key}"][value="${allData[key]}"]`).checked = true;
+                    } else {
+                        field.value = allData[key] || '';
+                    }
+                }
+            });
+        }
+        
+        async function savePDS() {
+            const formData = new FormData(document.getElementById('pdsForm'));
+            const pdsData = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch(`/api/officers/${officerId}/pds`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(pdsData)
+                });
+                
+                if (!response.ok) throw new Error('Failed to save PDS');
+                
+                alert('Personal Data Sheet saved successfully!');
+            } catch (error) {
+                console.error('[v0] Error saving PDS:', error);
+                alert('Error saving PDS. Please try again.');
+            }
+        }
+        
+        function printPDS() {
+            window.print();
+        }
+        
+        function goBack() {
+            window.history.back();
+        }
+    </script>
+</body>
+</html>

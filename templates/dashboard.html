@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Botolan MPS Information System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <div class="navbar-brand">
+                    <div class="navbar-brand-icon">MPS</div>
+                    <span>Botolan MPS</span>
+                </div>
+                <ul class="navbar-menu">
+                    <li><a href="{{ url_for('dashboard') }}" class="active">Dashboard</a></li>
+                    <li><a href="{{ url_for('officers_list') }}">Officers</a></li>
+                    <li><a href="{{ url_for('settings') }}">Settings</a></li>
+                </ul>
+                <div class="navbar-right">
+                    <div class="user-menu">
+                        <div class="user-avatar">A</div>
+                        <a href="{{ url_for('logout') }}" style="color: white;">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="container" style="padding-top: var(--spacing-2xl); padding-bottom: var(--spacing-2xl);">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Welcome to Botolan MPS</h1>
+            <p class="dashboard-subtitle">Municipal Police Station Information Management System</p>
+        </div>
+        
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Officers</div>
+                <div class="stat-value">{{ stats.get('total_officers', 0) }}</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-label">Officers with PDS</div>
+                <div class="stat-value">{{ stats.get('officers_with_pds', 0) }}</div>
+            </div>
+            <div class="stat-card red">
+                <div class="stat-label">Officers with SALN</div>
+                <div class="stat-value">{{ stats.get('officers_with_saln', 0) }}</div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="row" style="margin-bottom: var(--spacing-2xl);">
+            <div class="col-full">
+                <h2>Quick Actions</h2>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Manage Officers</div>
+                    </div>
+                    <div class="card-body">
+                        <p>View, add, edit, and manage all police officers in the system.</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ url_for('officers_list') }}" class="btn btn-primary">Go to Officers</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">System Settings</div>
+                    </div>
+                    <div class="card-body">
+                        <p>Configure system settings, backup data, and manage user accounts.</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ url_for('settings') }}" class="btn btn-secondary">Open Settings</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Help & Support</div>
+                    </div>
+                    <div class="card-body">
+                        <p>Access documentation and get help using the system.</p>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-secondary" onclick="showHelp()">View Help</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Info -->
+        <div class="row" style="margin-top: var(--spacing-2xl);">
+            <div class="col-full">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">System Information</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col">
+                                <strong>System Name:</strong> Botolan MPS Information System
+                            </div>
+                            <div class="col">
+                                <strong>Version:</strong> 1.0
+                            </div>
+                            <div class="col">
+                                <strong>Status:</strong> <span style="color: var(--success); font-weight: 600;">✓ Operational</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        function showHelp() {
+            alert('Help & Support\n\n1. Go to Officers: View and manage all police officers\n2. Settings: Change password, backup/restore data\n3. Click officer name to see full profile and documents\n\nFor technical support, contact your system administrator.');
+        }
+    </script>
+</body>
+</html>
